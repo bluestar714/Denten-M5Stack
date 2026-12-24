@@ -1,0 +1,27 @@
+{
+  "calendars": {
+    "weekday": "odpt.Calendar:Weekday",
+    "holiday": "odpt.Calendar:SaturdayHoliday"
+  },
+  "holidayScheduleDates": [
+    "12-30",
+    "12-31",
+    "01-02",
+    "01-03"
+  ],
+  "stations": [
+    {
+      "name": "東京",
+      "lines": [
+        {
+          "name": "京浜東北線",
+          "color": "#00B2E5",
+          "timetable": "/tt/sample.txt",
+          "railway": "odpt.Railway:JR-East.KeihinTohokuNegishi",
+          "station": "odpt.Station:JR-East.KeihinTohokuNegishi.Tokyo",
+          "direction": "odpt.RailDirection:Southbound"
+        }
+      ]
+    }
+  ]
+}

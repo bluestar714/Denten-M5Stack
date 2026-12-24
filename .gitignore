@@ -1,0 +1,7 @@
+.pio/
+.vscode/
+.DS_Store
+out/
+# 端末に書き込む個人の設定(Wi-Fi パスワード、ODPT トークン、自宅の座標、最寄駅、時刻表)。
+# 見本は examples/ にある
+data/
