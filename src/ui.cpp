@@ -103,7 +103,7 @@ void draw(lgfx::LovyanGFX& g, const View& v, int oy) {
 
   // 運行情報
   if (v.statusKind == Status::Warning) g.fillRect(0, 87 - oy, kWidth, 22, c(g, kAlert));
-  text(g, kBody, v.statusKind == Status::Normal ? kGood : v.statusKind == Status::Warning ? kText : kSub, middle_left,
+  text(g, kBody, v.statusKind == Status::Normal ? kGood : v.statusKind == Status::Muted ? kSub : kText, middle_left,
        v.status, 8, 98 - oy);
 
   // 次の電車

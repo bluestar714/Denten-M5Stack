@@ -246,6 +246,7 @@ bool parseStationTimetable(ByteReader& in, Timetable& out) {
   filter["odpt:departureTime"] = true;
   filter["odpt:trainNumber"] = true;
   filter["odpt:destinationStation"] = true;
+  filter["odpt:trainType"] = true;
   bool found = false;
   while (seekKey(in, "\"odpt:stationTimetableObject\"")) {
     found = true;
@@ -253,7 +254,9 @@ bool parseStationTimetable(ByteReader& in, Timetable& out) {
       int h, m;
       if (sscanf(o["odpt:departureTime"] | "", "%d:%d", &h, &m) != 2) return;  // 到着のみ
       if (h < kDayStartHour) h += 24;
-      out.add(h * 60 + m, stationNameJa(firstString(o["odpt:destinationStation"])),
+      std::string type = trainTypeJa(o["odpt:trainType"] | "");
+      out.add(h * 60 + m,
+              (type.empty() ? "" : type + "・") + stationNameJa(firstString(o["odpt:destinationStation"])),
               o["odpt:trainNumber"] | "");
     });
     if (!ok) return false;
@@ -293,10 +296,24 @@ bool parseTrainInfo(ByteReader& in, std::vector<LineInfo>& out) {
     std::string text = jaText(o["odpt:trainInformationText"]);
     // 平常時は status が省略されることがある
     const std::string& s = status.empty() ? text : status;
-    i.abnormal = !s.empty() && s.find("平常") == std::string::npos;
+    i.notice = status == "お知らせ";
+    i.abnormal = !i.notice && !s.empty() && s.find("平常") == std::string::npos;
     i.text = status.empty() || text.empty() ? status + text : status + " " + text;
     out.push_back(i);
   });
+}
+
+std::string trainTypeJa(const std::string& id) {
+  static const char* const names[][2] = {
+      {"Rapid", "快速"},
+      {"CommuterRapid", "通勤快速"},
+      {"SpecialRapid", "特別快速"},
+      {"LimitedExpress", "特急"},
+  };
+  std::string last = id.substr(id.rfind('.') + 1);
+  for (auto& n : names)
+    if (last == n[0]) return n[1];
+  return "";
 }
 
 std::string stationNameJa(const std::string& id) {

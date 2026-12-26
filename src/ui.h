@@ -13,7 +13,7 @@ struct Row {
   int waitMin;
   int delayMin;  // -1 = リアルタイム情報なし
 };
-enum class Status { Normal, Warning, Muted };
+enum class Status { Normal, Warning, Notice, Muted };
 
 struct View {
   std::string clock, date;

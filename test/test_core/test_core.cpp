@@ -67,7 +67,7 @@ void test_text_timetable() {
 
 static const char* kTimetable =
     "[{\"@id\":\"x\",\"odpt:stationTimetableObject\": ["
-    "{\"odpt:departureTime\":\"23:58\",\"odpt:trainNumber\":\"2301A\",\"odpt:destinationStation\":[\"odpt.Station:JR-East.KeihinTohokuNegishi.Kamata\"]},"
+    "{\"odpt:departureTime\":\"23:58\",\"odpt:trainNumber\":\"2301A\",\"odpt:trainType\":\"odpt.TrainType:JR-East.Rapid\",\"odpt:destinationStation\":[\"odpt.Station:JR-East.KeihinTohokuNegishi.Kamata\"]},"
     "{\"odpt:arrivalTime\":\"23:59\"},"
     "{\"odpt:departureTime\":\"00:12\",\"odpt:trainNumber\":\"2401A\",\"odpt:destinationStation\":[\"odpt.Station:X.Unknown\"]}"
     "],\"odpt:calendar\":\"odpt.Calendar:Weekday\"}]";
@@ -77,7 +77,7 @@ void test_station_timetable() {
   Timetable t;
   TEST_ASSERT_TRUE(parseStationTimetable(r, t));
   TEST_ASSERT_EQUAL(2, t.deps.size());
-  TEST_ASSERT_EQUAL_STRING("蒲田", t.dests[t.deps[0].dest].c_str());
+  TEST_ASSERT_EQUAL_STRING("快速・蒲田", t.dests[t.deps[0].dest].c_str());
   TEST_ASSERT_EQUAL_STRING("Unknown", t.dests[t.deps[1].dest].c_str());
   TEST_ASSERT_EQUAL(1452, t.deps[1].minute);
   // 途中で切断・空・HTML エラーは失敗扱い
@@ -107,11 +107,13 @@ void test_trains_and_info() {
   StrReader i(
       "[{\"odpt:railway\":\"A\",\"odpt:trainInformationText\":{\"ja\":\"平常運転\"}},"
       "{\"odpt:railway\":\"B\",\"odpt:trainInformationStatus\":{\"ja\":\"遅延\"},\"odpt:trainInformationText\":{\"ja\":\"人身事故\"}},"
-      "{\"odpt:railway\":\"C\",\"odpt:trainInformationText\":\"運転見合わせ\"}]");
+      "{\"odpt:railway\":\"C\",\"odpt:trainInformationText\":\"運転見合わせ\"},"
+      "{\"odpt:railway\":\"D\",\"odpt:trainInformationStatus\":{\"ja\":\"お知らせ\"},\"odpt:trainInformationText\":{\"ja\":\"工事\"}}]");
   std::vector<LineInfo> v;
   TEST_ASSERT_TRUE(parseTrainInfo(i, v));
-  TEST_ASSERT_EQUAL(3, v.size());
-  TEST_ASSERT_FALSE(v[0].abnormal);
+  TEST_ASSERT_EQUAL(4, v.size());
+  TEST_ASSERT_TRUE(v[3].notice && !v[3].abnormal);
+  TEST_ASSERT_FALSE(v[0].abnormal || v[0].notice);
   TEST_ASSERT_TRUE(v[1].abnormal);
   TEST_ASSERT_EQUAL_STRING("遅延 人身事故", v[1].text.c_str());
   TEST_ASSERT_TRUE(v[2].abnormal);

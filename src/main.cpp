@@ -189,7 +189,10 @@ int httpGet(const char* what, const std::string& url, F parse) {
     ok = parse(in);
   }
   http.end();
-  if (ok) return 200;
+  if (ok) {
+    Serial.printf("%s 取得成功 最小heap=%u\n", what, (unsigned)ESP.getMinFreeHeap());
+    return 200;
+  }
   Now n;
   char b[96];
   bool t = getNow(n);
@@ -220,7 +223,6 @@ bool fetchWeather() {
            gWeather.rain = d["daily"]["precipitation_probability_max"][0];
            gWeather.ok = true;
            gWeather.at = millis();
-           Serial.printf("天気 取得成功 最小heap=%u\n", (unsigned)ESP.getMinFreeHeap());
            return true;
          }) == 200;
 }
@@ -341,20 +343,21 @@ void loadLocalTimetables(const Now& n, Station& s) {
 }
 
 void setStatus(ui::View& v, const Station& s, bool anyMissing) {
-  std::string warnings;
+  std::string warnings, notices;
   size_t known = 0;
   if (gHasInfo && fresh(gInfoAt, kInfoStale))
     for (const Line& l : s.lines)
       for (const core::LineInfo& i : gInfo)
         if (i.railway == l.railway) {
           known++;
-          if (i.abnormal) warnings += (warnings.empty() ? "" : " / ") + l.name + " " + i.text;
+          std::string* to = i.abnormal ? &warnings : i.notice ? &notices : nullptr;
+          if (to) *to += (to->empty() ? "" : " / ") + l.name + " " + i.text;
           break;
         }
-  if (!warnings.empty()) {
-    auto pages = core::paginate(warnings, ui::kStatusChars);
+  if (!warnings.empty() || !notices.empty()) {
+    auto pages = core::paginate(warnings.empty() ? notices : warnings, ui::kStatusChars);
     v.status = pages[millis() / (4 * kSec) % pages.size()];
-    v.statusKind = ui::Status::Warning;
+    v.statusKind = warnings.empty() ? ui::Status::Notice : ui::Status::Warning;
   } else if (anyMissing) {
     v.status = "時刻表が未登録の路線があります";
   } else if (known == s.lines.size()) {

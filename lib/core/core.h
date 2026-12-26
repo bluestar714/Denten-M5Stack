@@ -70,7 +70,8 @@ struct TrainDelay {
 };
 struct LineInfo {
   std::string railway;
-  bool abnormal;
+  bool abnormal;  // 遅延・運休など
+  bool notice;    // 「お知らせ」(工事予告や混雑案内など。遅延とは限らない)
   std::string text;
 };
 
@@ -79,6 +80,7 @@ bool parseStationTimetable(ByteReader& in, Timetable& out);
 bool parseTrains(ByteReader& in, std::vector<TrainDelay>& out);
 bool parseTrainInfo(ByteReader& in, std::vector<LineInfo>& out);
 std::string stationNameJa(const std::string& odptStationId);
+std::string trainTypeJa(const std::string& odptTrainType);  // 普通・不明は空
 
 // ---- 次の電車 ----
 struct LineSource {
